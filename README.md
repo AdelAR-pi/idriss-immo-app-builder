@@ -28,6 +28,7 @@ Aucune étape de compilation : ce sont des fichiers statiques.
 - **Cloudflare Pages, Netlify ou Vercel** : importez ce dépôt GitHub, commande de build vide, dossier de publication `web`.
 - Ou **GitHub Pages** (Settings > Pages) en publiant le dossier `web`.
 Chaque `git push` met le site à jour automatiquement.
+Si Cloudflare crée un projet « Workers » plutôt que « Pages », le fichier `wrangler.jsonc` à la racine lui indique de servir le dossier `web`.
 
 ### 4. Remplir la base
 Ouvrez `https://votre-site/admin.html`, connectez-vous, puis **Ajouter une annonce**.
