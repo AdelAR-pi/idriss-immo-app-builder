@@ -42,7 +42,7 @@ create table if not exists public.listings (
 create index if not exists listings_status_created_idx on public.listings (status, created_at desc);
 
 create or replace function public.touch_updated_at() returns trigger
-language plpgsql as $$ begin new.updated_at = now(); return new; end $$;
+language plpgsql set search_path = '' as $$ begin new.updated_at = now(); return new; end $$;
 
 drop trigger if exists listings_touch on public.listings;
 create trigger listings_touch before update on public.listings
@@ -63,6 +63,13 @@ create policy "tout le monde lit les annonces publiées" on public.listings
 drop policy if exists "admin gère les annonces" on public.listings;
 create policy "admin gère les annonces" on public.listings
   for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- Droits d'accès aux tables (les règles ci-dessus restent obligatoires)
+revoke execute on function public.is_admin() from public, anon;
+grant execute on function public.is_admin() to authenticated;
+grant select on public.listings to anon, authenticated;
+grant insert, update, delete on public.listings to authenticated;
+grant select on public.admins to authenticated;
 
 -- 4) Stockage des photos et vidéos (public en lecture, écriture réservée à l'admin)
 insert into storage.buckets (id, name, public)
