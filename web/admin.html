@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Administration · Idriss Immo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>#app{padding-bottom:40px}</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="shared.js"></script>
+<script>
+const I=window.IDRISS,sb=I.sb,{esc}=I;
+const app=document.getElementById("app");
+const ST={draft:"Brouillon",published:"En ligne",closed:"Loué / vendu"};
+let rows=[],cur=null,isNew=false,msg="",newFiles=[],preview=null;
+const brand='<div class="brand">Idriss Immo · Admin</div>';
+function hdr(extra){return "<header>"+brand+(extra||"")+"</header>"}
+function note(){return msg?'<div class="msg'+(/^Erreur/.test(msg)?" err":"")+'">'+esc(msg)+"</div>":""}
+function viewConfig(){app.innerHTML=hdr()+'<div class="msg err">Base non configurée : renseignez web/config.js (SUPABASE_URL et SUPABASE_ANON_KEY), puis rechargez.</div>'}
+function viewLogin(){
+ app.innerHTML=hdr()+"<h1>Connexion</h1>"+note()+
+ '<form id="lg"><label class="l">Email<input class="fld" name="e" type="email" autocomplete="username" required></label><label class="l">Mot de passe<input class="fld" name="p" type="password" autocomplete="current-password" required></label><button class="btn" type="submit">Se connecter</button></form>';
+ document.getElementById("lg").onsubmit=async ev=>{
+  ev.preventDefault();const f=new FormData(ev.target);msg="";
+  const r=await sb.auth.signInWithPassword({email:f.get("e"),password:f.get("p")});
+  if(r.error){msg="Erreur : identifiants incorrects.";viewLogin();return}
+  start();
+ };
+}
+async function start(){
+ const s=await sb.auth.getSession();const u=s.data&&s.data.session&&s.data.session.user;
+ if(!u){viewLogin();return}
+ const a=await sb.from("admins").select("user_id").eq("user_id",u.id).maybeSingle();
+ if(!a.data){await sb.auth.signOut();msg="Erreur : ce compte n’est pas administrateur.";viewLogin();return}
+ await loadRows();viewList();
+}
+async function loadRows(){const r=await sb.from("listings").select("*").order("created_at",{ascending:false});rows=r.data||[];if(r.error)msg="Erreur : "+r.error.message}
+function viewList(){
+ app.innerHTML=hdr('<button class="lang" data-a="out">Déconnexion</button>')+"<h1>Mes annonces</h1>"+note()+'<button class="btn" data-a="new">+ Ajouter une annonce</button><div style="height:14px"></div>'+
+ (rows.length?rows.map(l=>'<button class="card" data-a="edit" data-v="'+esc(l.id)+'"><div class="cb"><span class="st '+esc(l.status)+'">'+ST[l.status]+'</span> <span class="badge p" style="position:static;display:'+(I.verified(l)?"none":"inline-block")+'">À vérifier</span><div class="price" style="margin-top:6px">'+esc(I.priceOf(l,"fr"))+'</div><div class="t">'+esc(I.titleOf(l,"fr"))+'</div><div class="m">'+esc(I.placeOf(l,"fr"))+"</div></div></button>").join(""):'<div class="empty"><b>Aucune annonce pour l’instant</b>Ajoutez la première avec le bouton ci-dessus.</div>');
+ msg="";
+}
+const blank=()=>({id:crypto.randomUUID(),status:"draft",deal:"rent",city:"",city_ar:"",neighborhood_fr:"",neighborhood_ar:"",rooms:"",surface_m2:"",price_da:"",title_fr:"",title_ar:"",description_fr:"",description_ar:"",doc_deed:false,doc_land_book:false,doc_visit:false,photos:[],video_url:"",whatsapp:"",});
+const val=v=>v==null?"":v;
+function field(name,label,type,extra){return '<label class="l">'+label+'<input class="fld" name="'+name+'" type="'+(type||"text")+'" value="'+esc(val(cur[name]))+'" '+(extra||"")+"></label>"}
+function area(name,label){return '<label class="l">'+label+'<textarea class="fld" name="'+name+'">'+esc(val(cur[name]))+"</textarea></label>"}
+function viewForm(){
+ const c=cur;
+ app.innerHTML=hdr('<button class="lang" data-a="back">Retour</button>')+"<h1>"+(isNew?"Nouvelle annonce":"Modifier l’annonce")+"</h1>"+note()+
+ '<form id="fm"><div class="two"><label class="l">Type<select class="fld" name="deal"><option value="rent"'+(c.deal==="rent"?" selected":"")+'>Location</option><option value="sale"'+(c.deal==="sale"?" selected":"")+'>Vente</option></select></label>'+
+ '<label class="l">Statut<select class="fld" name="status">'+Object.keys(ST).map(k=>'<option value="'+k+'"'+(c.status===k?" selected":"")+">"+ST[k]+"</option>").join("")+"</select></label></div>"+
+ '<div class="two">'+field("city","Ville (français)","text","required")+field("city_ar","Ville (arabe)")+"</div>"+
+ '<div class="two">'+field("neighborhood_fr","Quartier (français)")+field("neighborhood_ar","Quartier (arabe)")+"</div>"+
+ '<div class="two">'+field("rooms","Pièces (F…)","number",'min="1" inputmode="numeric"')+field("surface_m2","Surface (m²)","number",'min="1" step="any" inputmode="decimal"')+"</div>"+
+ field("price_da","Prix (DA, par mois pour une location)","number",'min="0" inputmode="numeric" required')+
+ field("title_fr","Titre (français, facultatif)")+field("title_ar","Titre (arabe, facultatif)")+area("description_fr","Description (français)")+area("description_ar","Description (arabe)")+
+ '<div class="box"><b>Contrôles (badge « Vérifié » si les 3 sont cochés)</b>'+[["doc_deed","Acte de propriété contrôlé"],["doc_land_book","Livret foncier contrôlé"],["doc_visit","Visite sur place faite"]].map(x=>'<label class="chk"><input type="checkbox" name="'+x[0]+'"'+(c[x[0]]?" checked":"")+">"+x[1]+"</label>").join("")+"</div>"+
+ '<div class="box"><b>Photos</b><div class="thumbs" style="margin-top:10px">'+c.photos.map((u,i)=>'<div><img src="'+esc(u)+'" alt=""><button type="button" data-a="rmph" data-v="'+i+'" aria-label="Retirer la photo">×</button></div>').join("")+'</div><input class="fld" type="file" name="ph" accept="image/*" multiple style="height:auto;padding:10px"><div class="mute">'+(newFiles.length?newFiles.length+" nouvelle(s) photo(s) à envoyer à l’enregistrement.":"")+"</div></div>"+
+ '<div class="box"><b>Vidéo</b>'+field("video_url","Lien vidéo (YouTube ou fichier .mp4)","url")+'<label class="l">… ou envoyer un fichier vidéo<input class="fld" type="file" name="vd" accept="video/*" style="height:auto;padding:10px"></label></div>'+
+ field("whatsapp","WhatsApp pour cette annonce (vide = numéro par défaut)","tel")+
+ '<button class="btn" type="submit" id="sv">Enregistrer</button><button class="btn o" type="button" data-a="prev">Aperçu</button>'+(isNew?"":'<button class="btn o" type="button" data-a="del" style="border-color:var(--amber);color:var(--amber)">Supprimer</button>')+"</form>"+(preview?'<h1 style="margin-top:24px">Aperçu</h1><div id="pv">'+preview+"</div>":"");
+ msg="";
+ const fm=document.getElementById("fm");
+ fm.querySelector('[name="ph"]').onchange=ev=>{readForm();newFiles=newFiles.concat([...ev.target.files]);viewForm()};
+ fm.onsubmit=ev=>{ev.preventDefault();save()};
+}
+function readForm(){
+ const f=new FormData(document.getElementById("fm"));
+ ["status","deal","city","city_ar","neighborhood_fr","neighborhood_ar","title_fr","title_ar","description_fr","description_ar","video_url","whatsapp"].forEach(k=>cur[k]=String(f.get(k)||"").trim());
+ ["rooms","surface_m2","price_da"].forEach(k=>cur[k]=f.get(k)===""||f.get(k)==null?"":+f.get(k));
+ ["doc_deed","doc_land_book","doc_visit"].forEach(k=>cur[k]=f.get(k)==="on");
+ const vd=document.getElementById("fm").querySelector('[name="vd"]').files[0];cur._vd=vd||cur._vd||null;
+}
+async function shrink(file){
+ try{const bm=await createImageBitmap(file),r=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.round(bm.width*r);c.height=Math.round(bm.height*r);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
+  const b=await new Promise(res=>c.toBlob(res,"image/jpeg",.85));return b?new File([b],"photo.jpg",{type:"image/jpeg"}):file}catch(e){return file}
+}
+async function up(file,id){
+ const ext=(file.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"")||"bin";
+ const path=id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
+ const r=await sb.storage.from("listings").upload(path,file,{cacheControl:"3600",upsert:false});
+ if(r.error)throw r.error;return sb.storage.from("listings").getPublicUrl(path).data.publicUrl;
+}
+async function save(){
+ readForm();const b=document.getElementById("sv");b.disabled=true;b.textContent="Enregistrement…";
+ try{
+  const photos=cur.photos.slice();
+  for(const f of newFiles)photos.push(await up(await shrink(f),cur.id));
+  let video=cur.video_url;if(cur._vd)video=await up(cur._vd,cur.id);
+  const row={id:cur.id,status:cur.status,deal:cur.deal,city:cur.city,city_ar:cur.city_ar||null,neighborhood_fr:cur.neighborhood_fr||null,neighborhood_ar:cur.neighborhood_ar||null,rooms:cur.rooms===""?null:cur.rooms,surface_m2:cur.surface_m2===""?null:cur.surface_m2,price_da:cur.price_da,title_fr:cur.title_fr||null,title_ar:cur.title_ar||null,description_fr:cur.description_fr||null,description_ar:cur.description_ar||null,doc_deed:cur.doc_deed,doc_land_book:cur.doc_land_book,doc_visit:cur.doc_visit,photos,video_url:video||null,whatsapp:cur.whatsapp||null};
+  const r=isNew?await sb.from("listings").insert(row):await sb.from("listings").update(row).eq("id",cur.id);
+  if(r.error)throw r.error;
+  newFiles=[];preview=null;msg="Annonce enregistrée.";await loadRows();viewList();
+ }catch(e){msg="Erreur : "+(e.message||e);viewForm()}
+}
+function gone(){return window.confirm("Supprimer définitivement cette annonce ?")}
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+ if(a==="out"){await sb.auth.signOut();msg="";viewLogin()}
+ else if(a==="new"){cur=blank();isNew=true;newFiles=[];preview=null;viewForm()}
+ else if(a==="edit"){cur=JSON.parse(JSON.stringify(rows.find(x=>x.id===v)));isNew=false;newFiles=[];preview=null;viewForm()}
+ else if(a==="back"){msg="";viewList()}
+ else if(a==="rmph"){readForm();cur.photos.splice(+v,1);viewForm()}
+ else if(a==="prev"){readForm();preview=I.detail(Object.assign({},cur,{photos:cur.photos,price_da:cur.price_da||0}),"fr");viewForm();document.getElementById("pv").scrollIntoView()}
+ else if(a==="del"&&gone()){const r=await sb.from("listings").delete().eq("id",cur.id);msg=r.error?"Erreur : "+r.error.message:"Annonce supprimée.";await loadRows();viewList()}
+});
+if(!I.configured)viewConfig();else start();
+</script>
+</body>
+</html>

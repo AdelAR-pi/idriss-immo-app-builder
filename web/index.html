@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Idriss Immo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Annonces immobilières vérifiées en Algérie.">
+<meta name="theme-color" content="#1D5BA6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Idriss Immo">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="shared.js"></script>
+<script>
+const I=window.IDRISS,{esc,fmt}=I;
+let LG=I.getLang(),ALL=[],err=false,missing=false,loaded=false;
+const F={q:"",deal:"",city:"",rooms:"",max:""};
+const app=document.getElementById("app");
+const t=()=>I.T[LG||"fr"];
+const brand='<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 26V12a9 9 0 0 1 18 0v14z" fill="var(--teal)"/><path d="M10 26V13a4 4 0 0 1 8 0v13z" fill="var(--bg)"/></svg>';
+function shell(body,tab){
+ const T=t();
+ document.documentElement.lang=LG||"fr";document.documentElement.dir=LG==="ar"?"rtl":"ltr";
+ app.innerHTML='<header><div class="brand">'+brand+T.app+'</div><button class="lang" data-a="lang">'+T.other+'</button></header>'+body+
+ '<nav><div>'+[["home","#/"],["search","#/search"],["about","#/about"]].map(x=>'<button class="'+(tab===x[0]?"on":"")+'" data-a="go" data-v="'+x[1]+'">'+T[x[0]]+"</button>").join("")+"</div></nav>";
+}
+function statusBox(){const T=t();return missing?'<div class="msg err">'+T.noConfig+"</div>":err?'<div class="msg err">'+T.loadErr+"</div>":""}
+function empty(){const T=t(),w=I.waLink(null,LG);return '<div class="empty"><b>'+T.emptyT+"</b>"+T.emptyS+"</div>"+(w?'<a class="btn" href="'+esc(w)+'" target="_blank" rel="noopener">'+T.wa+"</a>":"")}
+function viewLang(){
+ document.documentElement.dir="ltr";
+ app.innerHTML='<div style="padding-top:20vh;text-align:center"><div class="brand" style="justify-content:center;font-size:30px">'+brand+'Idriss Immo</div><p class="mute" style="margin:18px 0 22px">Choisissez votre langue · اختر لغتك</p><button class="btn" data-a="pick" data-v="fr">Français</button><button class="btn o" data-a="pick" data-v="ar" style="font-size:18px">العربية</button></div>';
+}
+function viewHome(){
+ const T=t(),list=ALL.filter(I.verified).slice(0,6);
+ shell('<section class="hero"><div class="arches"></div><h1>'+T.hero+"</h1><p>"+T.heroS+"</p></section>"+statusBox()+
+  (list.length?"<h1 style=\"font-size:20px\">"+T.latest+"</h1>"+list.map(l=>I.card(l,LG)).join("")+'<button class="btn o" data-a="go" data-v="#/search">'+T.seeAll+"</button>":(loaded&&!err&&!missing?empty():"")),"home");
+}
+function filtered(){
+ const q=F.q.trim().toLowerCase();
+ return ALL.filter(l=>(!F.deal||l.deal===F.deal)&&(!F.city||l.city===F.city)&&(!F.rooms||(l.rooms||0)>=+F.rooms)&&(!F.max||l.price_da<=+F.max)&&
+  (!q||[l.city,l.city_ar,l.neighborhood_fr,l.neighborhood_ar,l.title_fr,l.title_ar,l.description_fr,l.description_ar].join(" ").toLowerCase().includes(q)));
+}
+function results(){
+ const T=t(),r=filtered();
+ return '<div class="mute" style="margin:4px 0 10px">'+r.length+" "+T.results+"</div>"+(r.length?r.map(l=>I.card(l,LG)).join(""):(ALL.length?'<div class="empty">'+T.noMatch+"</div>":empty()));
+}
+function viewSearch(){
+ const T=t(),cities=[...new Set(ALL.map(l=>l.city))].sort();
+ shell("<h1>"+T.search+"</h1>"+statusBox()+
+  '<input class="fld" data-i="q" type="search" placeholder="'+esc(T.q)+'" value="'+esc(F.q)+'" aria-label="'+esc(T.q)+'">'+
+  '<div class="row">'+[["","all"],["rent","rent"],["sale","sale"]].map(x=>'<button class="chip '+(F.deal===x[0]?"on":"")+'" data-a="deal" data-v="'+x[0]+'">'+T[x[1]]+"</button>").join("")+"</div>"+
+  '<div class="two"><label class="l">'+T.city+'<select data-i="city" class="fld"><option value="">'+T.allCities+"</option>"+cities.map(c=>'<option value="'+esc(c)+'"'+(F.city===c?" selected":"")+">"+esc(LG==="ar"?(ALL.find(l=>l.city===c).city_ar||c):c)+"</option>").join("")+"</select></label>"+
+  '<label class="l">'+T.rooms+'<select data-i="rooms" class="fld"><option value="">'+T.anyRooms+"</option>"+[1,2,3,4,5].map(n=>'<option value="'+n+'"'+(F.rooms==String(n)?" selected":"")+">F"+n+"+</option>").join("")+"</select></label></div>"+
+  '<label class="l">'+T.maxPrice+'<input class="fld" data-i="max" type="number" inputmode="numeric" min="0" value="'+esc(F.max)+'"></label><div id="res">'+results()+"</div>","search");
+}
+function viewDetail(id){
+ const T=t(),l=ALL.find(x=>x.id===id);
+ if(!l){shell('<button class="back" data-a="go" data-v="#/search">'+T.back+'</button><div class="empty">'+(loaded?T.noMatch:"…")+"</div>","search");return}
+ shell('<button class="back" data-a="go" data-v="#/search">'+T.back+"</button>"+I.detail(l,LG),"search");
+ document.title=I.titleOf(l,LG)+" · Idriss Immo";
+}
+function viewAbout(){
+ const T=t(),w=I.waLink(null,LG);
+ shell("<h1>"+T.aboutT+'</h1><div class="box"><p style="margin:0;line-height:1.7">'+T.aboutP+"</p></div>"+(w?'<a class="btn" href="'+esc(w)+'" target="_blank" rel="noopener">'+T.contact+" · WhatsApp</a>":"")+'<a class="btn o" href="privacy.html">'+T.privacy+"</a>","about");
+}
+function route(){
+ if(!LG){viewLang();return}
+ const h=location.hash||"#/",m=h.match(/^#\/l\/([\w-]+)/);
+ document.title="Idriss Immo";
+ if(m)viewDetail(m[1]);else if(h.startsWith("#/search"))viewSearch();else if(h.startsWith("#/about"))viewAbout();else viewHome();
+ window.scrollTo(0,0);
+}
+function openGal(i){
+ const l=ALL.find(x=>x.id===(location.hash.match(/^#\/l\/([\w-]+)/)||[])[1]);if(!l)return;
+ const g=document.createElement("div");g.className="gal";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");
+ g.innerHTML='<button data-a="galx">'+t().close+'</button><div class="strip">'+(l.photos||[]).map(u=>'<img src="'+esc(u)+'" alt="">').join("")+"</div>";
+ document.body.appendChild(g);const s=g.querySelector(".strip");s.scrollLeft=(LG==="ar"?-1:1)*i*s.clientWidth;g.querySelector("button").focus();
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+ if(a==="pick"){LG=v;I.setLang(v);route()}
+ else if(a==="lang"){LG=LG==="fr"?"ar":"fr";I.setLang(LG);route()}
+ else if(a==="go")location.hash=v;
+ else if(a==="open")location.hash="#/l/"+v;
+ else if(a==="deal"){F.deal=v;viewSearch()}
+ else if(a==="gal")openGal(+v);
+ else if(a==="galx"){const g=document.querySelector(".gal");if(g)g.remove()}
+});
+document.addEventListener("input",e=>{
+ const k=e.target.dataset.i;if(!k)return;F[k]=e.target.value;
+ const r=document.getElementById("res");if(r)r.innerHTML=results();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){const g=document.querySelector(".gal");if(g)g.remove()}});
+window.addEventListener("hashchange",route);
+route();
+I.loadPublished().then(r=>{ALL=r.rows;err=!!r.error;missing=r.missing;loaded=true;
+ const a=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.i;
+ if(LG&&!document.querySelector(".gal")&&!a)route()});
+</script>
+</body>
+</html>
