@@ -14,6 +14,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
+<style>@media (min-width:600px){#app>.btn,#app>.box{max-width:420px;margin-inline:auto}#app>.btn{margin-top:18px}}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -42,7 +43,7 @@ function viewLang(){
 function viewHome(){
  const T=t(),list=ALL.filter(I.verified).slice(0,6);
  shell('<section class="hero"><div class="arches"></div><h1>'+T.hero+"</h1><p>"+T.heroS+"</p></section>"+statusBox()+
-  (list.length?"<h1 style=\"font-size:20px\">"+T.latest+"</h1>"+list.map(l=>I.card(l,LG)).join("")+'<button class="btn o" data-a="go" data-v="#/search">'+T.seeAll+"</button>":(loaded&&!err&&!missing?empty():"")),"home");
+  (list.length?"<h1 style=\"font-size:20px\">"+T.latest+"</h1>"+'<div class="grid">'+list.map(l=>I.card(l,LG)).join("")+'</div><button class="btn o" data-a="go" data-v="#/search">'+T.seeAll+"</button>":(loaded&&!err&&!missing?empty():"")),"home");
 }
 function filtered(){
  const q=F.q.trim().toLowerCase();
@@ -51,21 +52,21 @@ function filtered(){
 }
 function results(){
  const T=t(),r=filtered();
- return '<div class="mute" style="margin:4px 0 10px">'+r.length+" "+T.results+"</div>"+(r.length?r.map(l=>I.card(l,LG)).join(""):(ALL.length?'<div class="empty">'+T.noMatch+"</div>":empty()));
+ return '<div class="mute" style="margin:4px 0 10px">'+r.length+" "+T.results+"</div>"+(r.length?'<div class="grid">'+r.map(l=>I.card(l,LG)).join("")+"</div>":(ALL.length?'<div class="empty">'+T.noMatch+"</div>":empty()));
 }
 function viewSearch(){
  const T=t(),cities=[...new Set(ALL.map(l=>l.city))].sort();
  shell("<h1>"+T.search+"</h1>"+statusBox()+
-  '<input class="fld" data-i="q" type="search" placeholder="'+esc(T.q)+'" value="'+esc(F.q)+'" aria-label="'+esc(T.q)+'">'+
+  '<div class="narrow"><input class="fld" data-i="q" type="search" placeholder="'+esc(T.q)+'" value="'+esc(F.q)+'" aria-label="'+esc(T.q)+'">'+
   '<div class="row">'+[["","all"],["rent","rent"],["sale","sale"]].map(x=>'<button class="chip '+(F.deal===x[0]?"on":"")+'" data-a="deal" data-v="'+x[0]+'">'+T[x[1]]+"</button>").join("")+"</div>"+
   '<div class="two"><label class="l">'+T.city+'<select data-i="city" class="fld"><option value="">'+T.allCities+"</option>"+cities.map(c=>'<option value="'+esc(c)+'"'+(F.city===c?" selected":"")+">"+esc(LG==="ar"?(ALL.find(l=>l.city===c).city_ar||c):c)+"</option>").join("")+"</select></label>"+
   '<label class="l">'+T.rooms+'<select data-i="rooms" class="fld"><option value="">'+T.anyRooms+"</option>"+[1,2,3,4,5].map(n=>'<option value="'+n+'"'+(F.rooms==String(n)?" selected":"")+">F"+n+"+</option>").join("")+"</select></label></div>"+
-  '<label class="l">'+T.maxPrice+'<input class="fld" data-i="max" type="number" inputmode="numeric" min="0" value="'+esc(F.max)+'"></label><div id="res">'+results()+"</div>","search");
+  '<label class="l">'+T.maxPrice+'<input class="fld" data-i="max" type="number" inputmode="numeric" min="0" value="'+esc(F.max)+'"></label></div><div id="res">'+results()+"</div>","search");
 }
 function viewDetail(id){
  const T=t(),l=ALL.find(x=>x.id===id);
  if(!l){shell('<button class="back" data-a="go" data-v="#/search">'+T.back+'</button><div class="empty">'+(loaded?T.noMatch:"…")+"</div>","search");return}
- shell('<button class="back" data-a="go" data-v="#/search">'+T.back+"</button>"+I.detail(l,LG),"search");
+ shell('<div class="narrow center"><button class="back" data-a="go" data-v="#/search">'+T.back+"</button>"+I.detail(l,LG)+"</div>","search");
  document.title=I.titleOf(l,LG)+" · Idriss Immo";
 }
 function viewAbout(){
