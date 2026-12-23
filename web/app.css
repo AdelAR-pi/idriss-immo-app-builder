@@ -166,8 +166,10 @@ body{font-weight:500}
 .bar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .bar .wrap{display:flex;align-items:center;justify-content:space-between;height:58px;padding-top:env(safe-area-inset-top,0)}
 .logo{display:flex;align-items:center;gap:9px;font-family:var(--head);font-weight:800;font-size:20px;letter-spacing:-.01em}
-.logo svg{width:26px;height:26px;color:var(--green)}
-[dir=rtl] .logo span{font-family:'Aref Ruqaa',serif;font-size:26px;font-weight:700;letter-spacing:0}
+.logo img{display:block;flex:none}
+.logo .lg-ar{display:none}
+[dir=rtl] .logo .lg-fr{display:none}
+[dir=rtl] .logo .lg-ar{display:block}
 .tools{display:flex;gap:8px;align-items:center}
 .pillbtn{height:34px;padding:0 12px;border:1px solid var(--line);border-radius:99px;font-size:13px;font-weight:600;background:var(--surface)}
 .pillbtn[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
@@ -339,3 +341,4 @@ body{font-weight:500}
 .cb .hd{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .emptyS .btnw{margin:18px auto 0;max-width:340px}
 .emptyS .lnk{margin-top:10px}
+.foot a.flogo{text-decoration:none}

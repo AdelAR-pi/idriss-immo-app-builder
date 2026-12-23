@@ -178,7 +178,7 @@ function renderStatic(){
       :'<b>Site en cours de lancement</b> — les premières annonces seront disponibles très bientôt. <a target="_blank" rel="noopener" href="https://wa.me/'+WA+'">Écrivez-nous sur WhatsApp</a>';
     LB.hidden=false;
   }else LB.hidden=true;
-  $("logoTxt").textContent=S.lang==="ar"?"إدريس عقار":"Idriss Immo";
+  
   $("langBtn").textContent=S.lang==="ar"?"Français":"العربية";
   $("unitBtn").textContent=S.unit==="da"?T_.unit:T_.unitM;$("unitBtn").title=T_.unitT;$("unitBtn").setAttribute("aria-pressed",S.unit!=="da");
   $("footTxt").textContent=T_.foot;$("footPriv").textContent=T_.priv;$("heroH").textContent=T_.h;$("heroP").textContent=T_.p;$("verTxt").textContent=T_.ver;
