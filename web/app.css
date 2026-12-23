@@ -28,6 +28,10 @@ input,select{font:inherit;color:var(--text)}
 .logo svg{color:var(--green)}
 .tile.on{border-color:var(--turq)}
 
+/* Bandeau de lancement (config.js : LAUNCH_BANNER) */
+.launch{background:var(--soft);color:var(--text);border-bottom:1px solid var(--line);text-align:center;padding:10px 16px;font-size:14px;line-height:1.5}
+.launch[hidden]{display:none}
+.launch a{color:var(--green);font-weight:700;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 /* v4 : thème discret */
 :root{--t0:#EEF2F8;--t1:#F2F1EB;--t2:#EDF3F2;--t3:#F4EFEA;--green:#24498A}
 @media (min-width:99999px){:root{--t0:#16213A;--t1:#1C2330;--t2:#15262A;--t3:#262224;--green:#7AA6F0}}

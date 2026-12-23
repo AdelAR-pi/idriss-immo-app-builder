@@ -171,6 +171,13 @@ function emptyS(a,b){return '<div class="emptyS"><b>'+a+'</b>'+b+'</div>'}
 function renderStatic(){
   var T_=t();
   document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==="ar"?"rtl":"ltr";
+  var LB=$("launch");
+  if(I.CFG&&I.CFG.LAUNCH_BANNER){
+    LB.innerHTML=S.lang==="ar"
+      ?'<b>الموقع قيد الإطلاق</b> — سيتم نشر أولى الإعلانات قريبًا. <a target="_blank" rel="noopener" href="https://wa.me/'+WA+'">تواصل معنا عبر واتساب</a>'
+      :'<b>Site en cours de lancement</b> — les premières annonces seront disponibles très bientôt. <a target="_blank" rel="noopener" href="https://wa.me/'+WA+'">Écrivez-nous sur WhatsApp</a>';
+    LB.hidden=false;
+  }else LB.hidden=true;
   $("logoTxt").textContent=S.lang==="ar"?"إدريس عقار":"Idriss Immo";
   $("langBtn").textContent=S.lang==="ar"?"Français":"العربية";
   $("unitBtn").textContent=S.unit==="da"?T_.unit:T_.unitM;$("unitBtn").title=T_.unitT;$("unitBtn").setAttribute("aria-pressed",S.unit!=="da");
