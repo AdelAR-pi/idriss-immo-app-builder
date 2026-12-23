@@ -1,4 +1,4 @@
-# Idriss Immo (v0)
+# Idriss Immo
 
 Annonces immobilières vérifiées en Algérie. Français et arabe, installable sur iPhone, publication réservée à l'administrateur.
 
@@ -45,3 +45,12 @@ Demandez les changements à Claude Code dans ce dépôt, testez, puis `git push`
 - Relire et compléter `web/privacy.html` (adresse e-mail de contact).
 - Remplacer l'icône `web/icon.svg` / `web/icon-180.png` par votre logo.
 - Prévoir un nom de domaine et des sauvegardes régulières de la base (Supabase > Database > Backups).
+
+## Structure du site
+
+- `web/index.html`, `app.css`, `app.js` : le site public (liste, carte d'Alger, fiche, favoris, visite 360°). Il lit uniquement les annonces « En ligne » dans Supabase.
+- `web/geo.js` : contours des communes d'Alger (données geoBoundaries ADM3, simplifiées). Les clés (`hydra`, `el-biar`…) sont celles enregistrées dans la colonne `commune`.
+- `web/admin.html` : l'espace administrateur (annonces, photos, visites 360°, vidéo).
+- `web/shared.js`, `config.js`, `style.css` : outils communs et réglages (la clé « anon » est publique par conception ; ne mettez jamais la clé `service_role` dans ce dépôt).
+
+Visite 360° : dans l'admin, ajoutez des photos panoramiques (format 2:1) avec un nom par pièce. Le bouton « Visite 360° » n'apparaît que si une annonce en a.
