@@ -60,13 +60,31 @@ function drawList(){
  const r=filtered(),el=document.getElementById("lst");if(!el)return;
  el.innerHTML=r.length?r.map(cardHtml).join(""):'<div class="empty" style="grid-column:1/-1"><b>'+(rows.length?"Aucun résultat":"Aucune annonce pour l’instant")+"</b>"+(rows.length?"Essayez un autre filtre.":"Ajoutez la première avec le bouton ci-dessus.")+"</div>";
 }
+
+function loadScript(src){return new Promise((ok,ko)=>{if(window.XLSX)return ok();const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>ko(new Error("Chargement du module Excel impossible"));document.head.appendChild(s)})}
+async function exportXls(btn){
+ const lab=btn.textContent;btn.disabled=true;btn.textContent="Préparation…";
+ try{
+  await loadScript("xlsx.mini.min.js");
+  const cn=k=>{const c=GEO.c.find(x=>x.k===k);return c?c.n:(k||"")},yn=v=>v?"Oui":"Non";
+  const head=["Réf","Statut","Type","Catégorie","Commune","Ville","Quartier (FR)","Quartier (AR)","Pièces","Surface (m²)","Prix (DA)","Étage","Titre (FR)","Titre (AR)","Description (FR)","Description (AR)","Acte","Livret foncier","Visite","Vérifié","En vedette","WhatsApp","Nb photos","Nb visites 360","Vidéo","Créée le","Identifiant"];
+  const data=rows.map(l=>[l.ref||"",ST[l.status]||l.status,l.deal==="sale"?"Vente":"Location",KINDS[l.kind]||l.kind||"",cn(l.commune),l.city||"",l.neighborhood_fr||"",l.neighborhood_ar||"",l.rooms??"",l.surface_m2??"",l.price_da??"",l.floor||"",l.title_fr||"",l.title_ar||"",l.description_fr||"",l.description_ar||"",yn(l.doc_deed),yn(l.doc_land_book),yn(l.doc_visit),yn(I.verified(l)),yn(l.featured),l.whatsapp||"",(l.photos||[]).length,(l.panos||[]).length,l.video_url||"",(l.created_at||"").slice(0,10),l.id]);
+  const ws=XLSX.utils.aoa_to_sheet([head].concat(data));
+  ws["!cols"]=head.map((h,i)=>({wch:[8,12,10,16,18,12,22,22,8,12,14,8,30,30,50,50,7,13,7,9,10,16,10,13,24,12,38][i]||14}));
+  ws["!freeze"]={xSplit:0,ySplit:1};ws["!autofilter"]={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:data.length,c:head.length-1}})};
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Annonces");
+  const d=new Date(),p=n=>String(n).padStart(2,"0");
+  XLSX.writeFile(wb,"idriss-immo-annonces-"+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+".xlsx");
+ }catch(e){alert("Export impossible : "+(e.message||e))}
+ btn.disabled=false;btn.textContent=lab;
+}
 function viewList(){
  const n=s=>rows.filter(l=>l.status===s).length,todo=rows.filter(l=>!l.commune||!(l.photos||[]).length).length;
  const S=(k,lab,c)=>'<button class="stat'+(flt===k?" on":"")+'" data-a="flt" data-v="'+k+'"><b>'+c+"</b>"+lab+"</button>";
  app.innerHTML=hdr('<button class="lang" data-a="out">Déconnexion</button>')+"<h1>Mes annonces</h1>"+note()+
  '<div class="stats">'+S("all","Toutes",rows.length)+S("published","En ligne",n("published"))+S("draft","Brouillons",n("draft"))+S("closed","Loué / vendu",n("closed"))+S("todo","À compléter",todo)+"</div>"+
  '<div class="tools"><input class="fld" id="sq" type="search" placeholder="Rechercher (quartier, titre, commune…)" value="'+esc(q)+'"></div>'+
- '<button class="btn add" data-a="new">+ Ajouter une annonce</button><div class="list" id="lst"></div>';
+ '<button class="btn add" data-a="new">+ Ajouter une annonce</button><button class="btn o" data-a="xls">Télécharger la table (Excel)</button><div class="list" id="lst"></div>';
  drawList();msg="";
  document.getElementById("sq").oninput=ev=>{q=ev.target.value;drawList()};
 }
@@ -141,6 +159,7 @@ document.addEventListener("click",async e=>{
  const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,v=b.dataset.v;
  if(a==="flt"){flt=v;viewList()}
  else if(a==="out"){await sb.auth.signOut();msg="";viewLogin()}
+ else if(a==="xls"){await exportXls(b)}
  else if(a==="new"){cur=blank();isNew=true;newFiles=[];newPanos=[];preview=null;viewForm()}
  else if(a==="edit"){cur=JSON.parse(JSON.stringify(rows.find(x=>x.id===v)));cur.panos=Array.isArray(cur.panos)?cur.panos:[];cur.kind=cur.kind||"appart";cur.commune=cur.commune||"";cur.floor=cur.floor||"";isNew=false;newFiles=[];newPanos=[];preview=null;viewForm()}
  else if(a==="back"){msg="";viewList()}
