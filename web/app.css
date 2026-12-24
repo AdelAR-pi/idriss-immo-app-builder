@@ -342,3 +342,11 @@ body{font-weight:500}
 .emptyS .btnw{margin:18px auto 0;max-width:340px}
 .emptyS .lnk{margin-top:10px}
 .foot a.flogo{text-decoration:none}
+
+/* ===== annonces en vedette ===== */
+.feat{padding-top:18px}
+.fh{font:800 18px var(--head);margin:0 0 12px;color:var(--text)}
+.frow{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin-inline:-16px;padding:2px 16px 8px}
+.frow::-webkit-scrollbar{display:none}
+.frow .card{flex:0 0 min(78vw,300px);scroll-snap-align:start}
+.fbadge{position:absolute;inset-inline-end:10px;bottom:10px;background:var(--green);color:var(--on-green);font-size:12px;font-weight:700;padding:4px 10px;border-radius:6px}

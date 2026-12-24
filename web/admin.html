@@ -50,7 +50,7 @@ async function start(){
 async function loadRows(){const r=await sb.from("listings").select("*").order("created_at",{ascending:false});rows=r.data||[];if(r.error)msg="Erreur : "+r.error.message}
 function cardHtml(l){
  const img=(l.photos||[])[0],miss=!l.commune;
- return '<button class="card" data-a="edit" data-v="'+esc(l.id)+'"><div class="th"'+(img?' style="background-image:url(\''+esc(img)+'\')"':"")+">"+(img?"":"SANS PHOTO")+'</div><div class="cb"><div class="tags"><span class="st '+esc(l.status)+'">'+ST[l.status]+'</span><span class="tg">'+(l.deal==="rent"?"Location":"Vente")+"</span>"+(miss?'<span class="tg w">Sans commune</span>':"")+(!img?'<span class="tg w">Sans photo</span>':"")+(I.verified(l)?'<span class="tg g">Vérifié</span>':"")+'</div><div class="price">'+esc(I.priceOf(l,"fr"))+'</div><div class="t">'+esc(I.titleOf(l,"fr"))+'</div><div class="m">'+esc(I.placeOf(l,"fr"))+"</div></div></button>";
+ return '<button class="card" data-a="edit" data-v="'+esc(l.id)+'"><div class="th"'+(img?' style="background-image:url(\''+esc(img)+'\')"':"")+">"+(img?"":"SANS PHOTO")+'</div><div class="cb"><div class="tags"><span class="st '+esc(l.status)+'">'+ST[l.status]+'</span><span class="tg">'+(l.deal==="rent"?"Location":"Vente")+"</span>"+(miss?'<span class="tg w">Sans commune</span>':"")+(!img?'<span class="tg w">Sans photo</span>':"")+(I.verified(l)?'<span class="tg g">Vérifié</span>':"")+(l.featured?'<span class="tg g">★ Vedette</span>':"")+'</div><div class="price">'+esc(I.priceOf(l,"fr"))+'</div><div class="t">'+esc(I.titleOf(l,"fr"))+'</div><div class="m">'+esc(I.placeOf(l,"fr"))+"</div></div></button>";
 }
 function filtered(){
  const s=q.trim().toLowerCase();
@@ -70,7 +70,7 @@ function viewList(){
  drawList();msg="";
  document.getElementById("sq").oninput=ev=>{q=ev.target.value;drawList()};
 }
-const blank=()=>({id:crypto.randomUUID(),status:"draft",deal:"rent",kind:"appart",commune:"",floor:"",panos:[],city:"Alger",city_ar:"الجزائر",neighborhood_fr:"",neighborhood_ar:"",rooms:"",surface_m2:"",price_da:"",title_fr:"",title_ar:"",description_fr:"",description_ar:"",doc_deed:false,doc_land_book:false,doc_visit:false,photos:[],video_url:"",whatsapp:"",});
+const blank=()=>({id:crypto.randomUUID(),status:"draft",deal:"rent",kind:"appart",commune:"",floor:"",panos:[],city:"Alger",city_ar:"الجزائر",neighborhood_fr:"",neighborhood_ar:"",rooms:"",surface_m2:"",price_da:"",title_fr:"",title_ar:"",description_fr:"",description_ar:"",doc_deed:false,doc_land_book:false,doc_visit:false,featured:false,photos:[],video_url:"",whatsapp:"",});
 const val=v=>v==null?"":v;
 function field(name,label,type,extra){return '<label class="l">'+label+'<input class="fld" name="'+name+'" type="'+(type||"text")+'" value="'+esc(val(cur[name]))+'" '+(extra||"")+"></label>"}
 function area(name,label){return '<label class="l">'+label+'<textarea class="fld" name="'+name+'">'+esc(val(cur[name]))+"</textarea></label>"}
@@ -87,6 +87,7 @@ function viewForm(){
  field("floor","Étage (facultatif, ex. 5 ou RDC)")+
  field("price_da","Prix (DA, par mois pour une location)","number",'min="0" inputmode="numeric" required')+
  field("title_fr","Titre (français, facultatif)")+field("title_ar","Titre (arabe, facultatif)")+area("description_fr","Description (français)")+area("description_ar","Description (arabe)")+
+ '<div class="box"><label class="chk"><input type="checkbox" name="featured"'+(c.featured?" checked":"")+"><b>★ Annonce en vedette</b> (affichée en haut de l’accueil, si elle est en ligne)</label></div>"+
  '<div class="box"><b>Contrôles (badge « Vérifié » si les 3 sont cochés)</b>'+[["doc_deed","Acte de propriété contrôlé"],["doc_land_book","Livret foncier contrôlé"],["doc_visit","Visite sur place faite"]].map(x=>'<label class="chk"><input type="checkbox" name="'+x[0]+'"'+(c[x[0]]?" checked":"")+">"+x[1]+"</label>").join("")+"</div>"+
  '<div class="box"><b>Photos</b><div class="thumbs" style="margin-top:10px">'+c.photos.map((u,i)=>'<div><img src="'+esc(u)+'" alt=""><button type="button" data-a="rmph" data-v="'+i+'" aria-label="Retirer la photo">×</button></div>').join("")+'</div><input class="fld" type="file" name="ph" accept="image/*" multiple style="height:auto;padding:10px"><div class="mute">'+(newFiles.length?newFiles.length+" nouvelle(s) photo(s) à envoyer à l’enregistrement.":"")+"</div></div>"+
  '<div class="box"><b>Visite 360°</b><div class="mute" style="margin:6px 0 10px">Photos panoramiques 360° (format 2:1, prises avec un appareil 360° ou le mode « panorama sphérique » du téléphone). Une photo par pièce ; le nom s’affiche dans la visite.</div>'+
@@ -106,7 +107,7 @@ function readForm(){
  const f=new FormData(document.getElementById("fm"));
  ["status","deal","kind","commune","floor","city","city_ar","neighborhood_fr","neighborhood_ar","title_fr","title_ar","description_fr","description_ar","video_url","whatsapp"].forEach(k=>cur[k]=String(f.get(k)||"").trim());
  ["rooms","surface_m2","price_da"].forEach(k=>cur[k]=f.get(k)===""||f.get(k)==null?"":+f.get(k));
- ["doc_deed","doc_land_book","doc_visit"].forEach(k=>cur[k]=f.get(k)==="on");
+ ["doc_deed","doc_land_book","doc_visit","featured"].forEach(k=>cur[k]=f.get(k)==="on");
  cur.panos.forEach((p,i)=>{const v=f.get("pl"+i);if(v!=null)p.label=String(v).trim()});
  newPanos.forEach((p,i)=>{const v=f.get("nl"+i);if(v!=null)p.label=String(v).trim()});
  const vd=document.getElementById("fm").querySelector('[name="vd"]').files[0];cur._vd=vd||cur._vd||null;
@@ -129,7 +130,7 @@ async function save(){
   const panos=cur.panos.map(p=>({label:p.label||"",url:p.url}));
   for(const p of newPanos)panos.push({label:p.label||"",url:await up(await shrink(p.file,4096),cur.id)});
   let video=cur.video_url;if(cur._vd)video=await up(cur._vd,cur.id);
-  const row={id:cur.id,status:cur.status,deal:cur.deal,city:cur.city,city_ar:cur.city_ar||null,neighborhood_fr:cur.neighborhood_fr||null,neighborhood_ar:cur.neighborhood_ar||null,rooms:cur.rooms===""?null:cur.rooms,surface_m2:cur.surface_m2===""?null:cur.surface_m2,price_da:cur.price_da,title_fr:cur.title_fr||null,title_ar:cur.title_ar||null,description_fr:cur.description_fr||null,description_ar:cur.description_ar||null,doc_deed:cur.doc_deed,doc_land_book:cur.doc_land_book,doc_visit:cur.doc_visit,photos,panos,commune:cur.commune||null,kind:cur.kind||"appart",floor:cur.floor||null,video_url:video||null,whatsapp:cur.whatsapp||null};
+  const row={id:cur.id,status:cur.status,deal:cur.deal,city:cur.city,city_ar:cur.city_ar||null,neighborhood_fr:cur.neighborhood_fr||null,neighborhood_ar:cur.neighborhood_ar||null,rooms:cur.rooms===""?null:cur.rooms,surface_m2:cur.surface_m2===""?null:cur.surface_m2,price_da:cur.price_da,title_fr:cur.title_fr||null,title_ar:cur.title_ar||null,description_fr:cur.description_fr||null,description_ar:cur.description_ar||null,doc_deed:cur.doc_deed,doc_land_book:cur.doc_land_book,doc_visit:cur.doc_visit,featured:!!cur.featured,photos,panos,commune:cur.commune||null,kind:cur.kind||"appart",floor:cur.floor||null,video_url:video||null,whatsapp:cur.whatsapp||null};
   const r=isNew?await sb.from("listings").insert(row):await sb.from("listings").update(row).eq("id",cur.id);
   if(r.error)throw r.error;
   newFiles=[];newPanos=[];preview=null;msg="Annonce enregistrée.";await loadRows();viewList();

@@ -110,3 +110,5 @@ create index if not exists listings_commune_idx on public.listings (commune);
 -- D'abord : Authentication > Users > Add user (votre email + mot de passe).
 -- Puis remplacez l'adresse ci-dessous et exécutez cette ligne :
 -- insert into public.admins (user_id) select id from auth.users where email = 'VOTRE_EMAIL@exemple.com';
+
+alter table public.listings add column if not exists featured boolean not null default false;

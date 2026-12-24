@@ -24,7 +24,7 @@ fr:{h:"Chaque bien, papiers vérifiés.",p:"Appartements, villas, terrains et lo
  estH:"Estimez votre bien",estP:"Une fourchette indicative selon la commune, la surface et l'état.",
  eW:"Commune",eS:"Surface (m²)",eR:"Pièces",eC:"État",eCs:["À rénover","Bon état","Neuf / refait"],eRes:"Estimation indicative",eNote:"Estimation d'exemple (maquette) : une vraie estimation demande une visite.",
  eCta:"Faire estimer par Idriss",unit:"DA",unitM:"Millions",unitT:"Afficher en DA ou en millions (centimes)",
- sample:"Annonce d'exemple",rooms:"pièces",verB:"Vérifié",ctrlN:"contrôles",back:"Retour",sNew:"Plus récents",sAsc:"Prix croissant",sDesc:"Prix décroissant",sSurf:"Surface",tour360:"Visite 360°",tourNote:"Visite d'exemple générée par ordinateur : vos vraies photos 360° la remplaceront.",tourHint:"Glissez pour regarder autour de vous",tourGo:"Lancer la visite",tourSub:"Visitez à distance, pièce par pièce.",sc:{salon:"Salon",chambre:"Chambre",cuisine:"Cuisine",jardin:"Jardin",boutique:"Boutique",reserve:"Réserve",terrain:"Terrain"},
+ sample:"Annonce d'exemple",rooms:"pièces",verB:"Vérifié",featT:"Annonces en vedette",featB:"En vedette",ctrlN:"contrôles",back:"Retour",sNew:"Plus récents",sAsc:"Prix croissant",sDesc:"Prix décroissant",sSurf:"Surface",tour360:"Visite 360°",tourNote:"Visite d'exemple générée par ordinateur : vos vraies photos 360° la remplaceront.",tourHint:"Glissez pour regarder autour de vous",tourGo:"Lancer la visite",tourSub:"Visitez à distance, pièce par pièce.",sc:{salon:"Salon",chambre:"Chambre",cuisine:"Cuisine",jardin:"Jardin",boutique:"Boutique",reserve:"Réserve",terrain:"Terrain"},
  rL:{salon:"Salon",ch:"Chambre",cuis:"Cuisine",sdb:"SdB",bout:"Boutique",res:"Réserve",lot:"Parcelle"},mon:"mois"},
 ar:{h:"كل عقار، أوراقه مُتحقَّق منها.",p:"شقق، فيلات، أراضٍ ومحلات في الجزائر العاصمة. نراجع العقد والدفتر العقاري ونعاين العقار قبل النشر.",
  where:"البلدية",alg:"الجزائر",dealL:"المعاملة",all:"كل الجزائر العاصمة",type:"النوع",sale:"بيع",rent:"كراء",any:"الكل",go:"بحث",
@@ -41,7 +41,7 @@ ar:{h:"كل عقار، أوراقه مُتحقَّق منها.",p:"شقق، في
  estH:"قدّر قيمة عقارك",estP:"مجال تقريبي حسب البلدية والمساحة والحالة.",
  eW:"البلدية",eS:"المساحة (م²)",eR:"الغرف",eC:"الحالة",eCs:["يحتاج تجديداً","حالة جيدة","جديد / مجدّد"],eRes:"تقدير تقريبي",eNote:"تقدير تجريبي (نموذج): التقدير الحقيقي يتطلب معاينة.",
  eCta:"اطلب تقدير إدريس",unit:"دج",unitM:"مليون",unitT:"عرض الأسعار بالدينار أو بالمليون (السنتيم)",
- sample:"إعلان تجريبي",rooms:"غرف",verB:"متحقَّق",ctrlN:"فحوصات",back:"رجوع",sNew:"الأحدث",sAsc:"السعر تصاعدياً",sDesc:"السعر تنازلياً",sSurf:"المساحة",tour360:"جولة 360°",tourNote:"جولة تجريبية مولَّدة بالحاسوب: ستحلّ محلّها صور 360° الحقيقية.",tourHint:"اسحب للنظر حولك",tourGo:"ابدأ الجولة",tourSub:"زر العقار عن بُعد، غرفة بغرفة.",sc:{salon:"الصالون",chambre:"الغرفة",cuisine:"المطبخ",jardin:"الحديقة",boutique:"المحل",reserve:"المخزن",terrain:"الأرض"},
+ sample:"إعلان تجريبي",rooms:"غرف",verB:"متحقَّق",featT:"إعلانات مميّزة",featB:"مميّز",ctrlN:"فحوصات",back:"رجوع",sNew:"الأحدث",sAsc:"السعر تصاعدياً",sDesc:"السعر تنازلياً",sSurf:"المساحة",tour360:"جولة 360°",tourNote:"جولة تجريبية مولَّدة بالحاسوب: ستحلّ محلّها صور 360° الحقيقية.",tourHint:"اسحب للنظر حولك",tourGo:"ابدأ الجولة",tourSub:"زر العقار عن بُعد، غرفة بغرفة.",sc:{salon:"الصالون",chambre:"الغرفة",cuisine:"المطبخ",jardin:"الحديقة",boutique:"المحل",reserve:"المخزن",terrain:"الأرض"},
  rL:{salon:"صالون",ch:"غرفة",cuis:"مطبخ",sdb:"حمّام",bout:"محل",res:"مخزن",lot:"قطعة"},mon:"شهر"}
 };
 
@@ -65,7 +65,7 @@ function mapRow(r){
   return {id:String(r.id),ref:String(r.ref||"").padStart(4,"0"),deal:r.deal==="sale"?"sale":"rent",w:cm,
     hood:{fr:hf,ar:ha},city:{fr:r.city||"",ar:r.city_ar||r.city||""},title:{fr:tf,ar:ta},d:{fr:df,ar:da},
     rooms:r.rooms,m2:r.surface_m2,floor:r.floor||"",price:Number(r.price_da),kind:["appart","villa","terrain","local"].indexOf(r.kind)>-1?r.kind:"appart",
-    t:hashT(r.id),docs:[!!r.doc_deed,!!r.doc_land_book,!!r.doc_visit],photos:ph,panos:pn,video:r.video_url||"",wa:r.whatsapp||"",at:r.created_at||""};
+    t:hashT(r.id),docs:[!!r.doc_deed,!!r.doc_land_book,!!r.doc_visit],photos:ph,panos:pn,video:r.video_url||"",wa:r.whatsapp||"",at:r.created_at||"",feat:!!r.featured};
 }
 function byNew(a,b){return a.at<b.at?1:a.at>b.at?-1:0}
 function sep(){return S.lang==="ar"?"، ":", "}
@@ -160,7 +160,7 @@ function card(l){
   return '<div class="card" data-open="'+esc(l.id)+'" role="link" tabindex="0"><div class="ph">'+photoOrArt(l)+
    '<span class="stat"><i class="dot '+l.deal+'"></i>'+(l.deal==="sale"?T_.saleK:T_.rentK)+'</span>'+
    '<button class="heart" data-fav="'+esc(l.id)+'" aria-pressed="'+isFav(l.id)+'" aria-label="Favori">'+heartSvg()+'</button>'+
-   (isVer(l)?'<span class="vbadge">'+khatam("var(--green)")+T_.verB+'</span>':'')+(l.panos.length?'<span class="t360">360°</span>':'')+
+   (isVer(l)?'<span class="vbadge">'+khatam("var(--green)")+T_.verB+'</span>':'')+(l.panos.length?'<span class="t360">360°</span>':'')+(l.feat?'<span class="fbadge">★ '+T_.featB+'</span>':'')+
   '</div><div class="cb"><div class="pr">'+priceHtml(l)+'</div>'+(ti?'<div class="hd">'+esc(ti)+'</div>':'')+'<div class="sp">'+sp+'</div><div class="ad">'+esc(addrOf(l))+'</div><div class="rf">N° '+esc(l.ref)+'</div></div></div>';
 }
 function filtered(){return pool().filter(function(l){return S.w==="all"||l.w===S.w}).sort(function(a,b){return S.sort==="asc"?a.price-b.price:S.sort==="desc"?b.price-a.price:S.sort==="surf"?b.m2-a.m2:byNew(a,b)})}
@@ -209,6 +209,9 @@ function stateBox(){
 function renderGrid(){
   var L=filtered(),T_=t(),sb=stateBox();
   $("count").innerHTML=sb?"":cnt(L.length)+(S.w!=="all"?' <button class="fchip" data-wclear="1">'+esc(wn(S.w))+' ✕</button>':"");
+  var F=sb?[]:D.filter(function(l){return l.feat}).sort(byNew).slice(0,8);
+  $("featBox").hidden=!F.length;
+  $("featBox").innerHTML=F.length?'<h2 class="fh">★ '+T_.featT+'</h2><div class="frow">'+F.map(card).join("")+'</div>':"";
   $("grid").innerHTML=sb||(L.length?L.map(card).join(""):emptyS(T_.empty,T_.emptyT));
 }
 function renderMap(){
